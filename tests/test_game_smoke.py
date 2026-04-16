@@ -108,3 +108,45 @@ def test_smoke_record_no_sound_has_no_audio_stream(tmp_path: Path) -> None:
     )
     data = json.loads(probe.stdout)
     assert data.get("streams", []) == []
+
+
+@pytest.mark.skipif(
+    not _have_ffprobe(), reason="ffprobe is required for this smoke test"
+)
+def test_smoke_record_with_audio_has_audio_stream(tmp_path: Path) -> None:
+    """Record with audio enabled and verify the MP4 contains an audio stream."""
+    out_mp4 = tmp_path / "with_audio.mp4"
+    result = record(
+        FIXTURE_CSV,
+        out_mp4,
+        duration_s=1.0,
+        fps=30,
+        no_sound=False,
+    )
+
+    assert result == out_mp4
+    assert out_mp4.exists()
+    assert out_mp4.stat().st_size > 0
+
+    probe = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=codec_type",
+            "-of",
+            "csv=p=0",
+            str(out_mp4),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert probe.stdout.strip() == "audio"
+
+    # Also confirm the intermediate WAV / video-only files were cleaned up.
+    assert not out_mp4.with_suffix(".wav").exists()
+    assert not out_mp4.with_name(out_mp4.stem + "_video.mp4").exists()

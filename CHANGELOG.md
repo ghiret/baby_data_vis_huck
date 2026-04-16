@@ -23,6 +23,11 @@
 - `src/baby_game/game.py`: `Game` class wiring controller → baby → scene → HUD → card with per-frame `current_hour` / `current_totals` derived from the event timeline.
 - `src/baby_game/record.py`: headless MP4 renderer using `SDL_VIDEODRIVER=dummy`, `pygame.image.save()` per frame, and an ffmpeg encode step. The `--no-sound` path produces a silent MP4 without importing the unimplemented `audio/` package.
 - `tests/test_game_smoke.py`: end-to-end 30-frame smoke test asserting the produced MP4 is 960x640 with no audio stream.
+- `src/baby_game/audio/chiptune.py`: 8-bit synth primitives (`square_wave`, `triangle_wave`, `noise_burst`, `pitch_sweep`, `envelope`, `lowpass`, `midi_to_freq`) returning float32 numpy arrays at 44.1 kHz.
+- `src/baby_game/audio/sfx.py`: chiptune sound effects for each action type — `sfx_lullaby` (Brahms opening), `sfx_feed_glug`, `sfx_waterfall`, `sfx_fart`, `sfx_cry`, `sfx_levelup`.
+- `src/baby_game/audio/plan.py`: module-level `build_audio(actions, duration_s)` and `write_wav(path, audio)` satisfying the contract `record.py` already imports; renders a full mono 16-bit WAV mixed from the scheduled actions.
+- `tests/test_audio_chiptune.py` and `tests/test_audio_sfx.py`: 37 tests asserting sample counts, dtypes, amplitude bounds, and envelope shapes.
+- `tests/test_game_smoke.py` now also runs a with-audio render and asserts the output MP4 has an AAC audio stream.
 
 ### Removed
 
