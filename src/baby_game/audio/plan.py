@@ -2,14 +2,15 @@
 
 Exposes the two free functions :func:`build_audio` and :func:`write_wav`
 that ``record.py`` imports directly. An :class:`AudioPlan` class wraps
-them for future live-mode use but the free functions are the locked
-contract.
+them for record-mode use and also exposes :meth:`AudioPlan.as_mixer_sounds`
+for live playback via :mod:`pygame.mixer`.
 """
 
 from __future__ import annotations
 
 import wave
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -23,6 +24,9 @@ from baby_game.audio.sfx import (
     sfx_waterfall,
 )
 from baby_game.data.schedule import Action
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    pass
 
 
 def build_audio(actions: list[Action], duration_s: float) -> np.ndarray:
@@ -101,13 +105,30 @@ def write_wav(path: str, samples: np.ndarray) -> None:
         wf.writeframes(s16.tobytes())
 
 
+def _float32_to_int16(samples: np.ndarray) -> np.ndarray:
+    """Clip ``float32`` samples in ``[-1, 1]`` to ``int16``.
+
+    Args:
+        samples: Mono ``float32`` waveform.
+
+    Returns:
+        A new ``int16`` array of the same length as ``samples``.
+    """
+    return np.clip(samples * 32767, -32768, 32767).astype(np.int16)
+
+
 @dataclass
 class AudioPlan:
-    """Thin wrapper around :func:`build_audio` / :func:`write_wav`.
+    """Wrapper exposing both offline (WAV) and live (mixer) audio renders.
 
-    Currently used only by record mode. A future live-mode implementation
-    (Phase 5) will add an ``as_mixer_sounds()`` method to pre-convert
-    each sfx to a ``pygame.mixer.Sound``.
+    For record mode, use :meth:`build` or :meth:`render_wav` — both call
+    :func:`build_audio` / :func:`write_wav`.
+
+    For live mode, call :meth:`as_mixer_sounds` once at startup and hold
+    the resulting dict. Each :class:`pygame.mixer.Sound` can be ``.play()``-ed
+    when the corresponding action fires. Record mode must NEVER call
+    :meth:`as_mixer_sounds` — pre-mixed determinism depends on the offline
+    path.
 
     Attributes:
         actions: Scheduled actions to render.
@@ -132,3 +153,43 @@ class AudioPlan:
             out_path: Destination path.
         """
         write_wav(out_path, self.build())
+
+    def as_mixer_sounds(self) -> dict[str, Any]:
+        """Pre-convert each sfx to a :class:`pygame.mixer.Sound`.
+
+        The caller is responsible for having initialised the mixer
+        beforehand with
+        ``pygame.mixer.init(frequency=SAMPLE_RATE, size=-16, channels=1)``.
+        Live mode uses this method; record mode must not.
+
+        Returns:
+            Dictionary keyed by action sub-event name:
+            ``"cry"``, ``"lullaby"``, ``"feed_glug"``, ``"waterfall"``,
+            ``"fart"``, ``"levelup"``. Values are
+            :class:`pygame.mixer.Sound` objects ready for ``.play()``.
+
+        Raises:
+            RuntimeError: If the pygame mixer is not initialised.
+        """
+        import pygame  # local import — keeps record-mode clean
+
+        if not pygame.mixer.get_init():
+            raise RuntimeError(
+                "pygame.mixer must be initialised before calling "
+                "AudioPlan.as_mixer_sounds(); call pygame.mixer.init("
+                f"frequency={SAMPLE_RATE}, size=-16, channels=1) first."
+            )
+
+        sources: dict[str, np.ndarray] = {
+            "cry": sfx_cry(),
+            "lullaby": sfx_lullaby(tempo_bps=5.0, volume=0.18),
+            "feed_glug": sfx_feed_glug(),
+            "waterfall": sfx_waterfall(),
+            "fart": sfx_fart(),
+            "levelup": sfx_levelup(),
+        }
+        sounds: dict[str, Any] = {}
+        for name, arr in sources.items():
+            i16 = _float32_to_int16(arr)
+            sounds[name] = pygame.sndarray.make_sound(i16)
+        return sounds

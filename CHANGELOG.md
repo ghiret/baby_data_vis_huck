@@ -28,6 +28,13 @@
 - `src/baby_game/audio/plan.py`: module-level `build_audio(actions, duration_s)` and `write_wav(path, audio)` satisfying the contract `record.py` already imports; renders a full mono 16-bit WAV mixed from the scheduled actions.
 - `tests/test_audio_chiptune.py` and `tests/test_audio_sfx.py`: 37 tests asserting sample counts, dtypes, amplitude bounds, and envelope shapes.
 - `tests/test_game_smoke.py` now also runs a with-audio render and asserts the output MP4 has an AAC audio stream.
+- `src/baby_game/cli.py`: `baby-game` console entry point with `render`, `play`, `preview` subcommands and auto-suffixing output paths (`_anonymous`, `_es`).
+- `src/baby_game/live.py`: windowed play mode. Opens a pygame window, wires a `KeyboardController` into the `Game`, and triggers `pygame.mixer.Sound` playback on action transitions. Falls back silently when no audio device is available.
+- `src/baby_game/preview.py`: headless 2×3 PNG preview grid (idle + one representative frame per action type) for quick visual iteration.
+- `src/baby_game/controllers/keyboard.py`: `KeyboardController` mapping Space/F→feed, S→sleep, D→diaper-pee, P→diaper-poo, G→growth. Non-overlapping queue semantics.
+- `src/baby_game/audio/plan.py`: `AudioPlan.as_mixer_sounds()` pre-builds `pygame.mixer.Sound` instances from the chiptune effects for use in live mode. Record mode must not call this.
+- `src/baby_game/record.py`: wrap the audio-mux ffmpeg invocation in `try/finally` so `.wav` and `_video.mp4` intermediates are always cleaned up (even on failure).
+- `tests/test_cli.py`, `tests/test_keyboard_controller.py`, `tests/test_live.py`: CLI smoke tests, keyboard-controller queue/protocol tests, and live-mode import sanity.
 
 ### Removed
 

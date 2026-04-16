@@ -142,27 +142,30 @@ def record(
     audio = build_audio(actions, duration_s)
     write_wav(str(wav_path), audio)
 
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-i",
-            str(video_only),
-            "-i",
-            str(wav_path),
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "192k",
-            "-shortest",
-            str(out_path_p),
-        ],
-        check=True,
-        capture_output=True,
-    )
-    video_only.unlink(missing_ok=True)
-    wav_path.unlink(missing_ok=True)
+    try:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-i",
+                str(video_only),
+                "-i",
+                str(wav_path),
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-shortest",
+                str(out_path_p),
+            ],
+            check=True,
+            capture_output=True,
+        )
+    finally:
+        # Always clean up intermediates, even if ffmpeg fails.
+        video_only.unlink(missing_ok=True)
+        wav_path.unlink(missing_ok=True)
     logger.info("wrote mp4 with audio: %s", out_path_p)
     return out_path_p
