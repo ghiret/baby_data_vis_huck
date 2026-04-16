@@ -17,6 +17,12 @@
 - `src/baby_game/scene/` package: wall/floor background, sky + window with day/night cycle, ambient-lighting post-process via `pygame.surfarray.pixels3d`, HUD renderer with DejaVu TTF fallback, and Pokémon-style battle card.
 - `tests/conftest.py` configures headless SDL drivers pre-import so pygame tests run without a display/audio device.
 - `tests/test_sprites.py` (33 tests) asserting surface dimensions, known-pixel colors, and transparent-cell handling.
+- `src/baby_game/controllers/` package: `Controller` protocol and `ScriptedController` driving a `Game` from a pre-built `Action` schedule.
+- `src/baby_game/sprites/baby.py` extended with `BabyState` enum and `Baby(pygame.sprite.Sprite)` FSM that swaps cached pose surfaces per frame.
+- `src/baby_game/scene/scene.py`: thin `Scene`, `Hud`, `Card` adapter classes that hold per-frame state and dispatch to the Phase 2 free functions.
+- `src/baby_game/game.py`: `Game` class wiring controller → baby → scene → HUD → card with per-frame `current_hour` / `current_totals` derived from the event timeline.
+- `src/baby_game/record.py`: headless MP4 renderer using `SDL_VIDEODRIVER=dummy`, `pygame.image.save()` per frame, and an ffmpeg encode step. The `--no-sound` path produces a silent MP4 without importing the unimplemented `audio/` package.
+- `tests/test_game_smoke.py`: end-to-end 30-frame smoke test asserting the produced MP4 is 960x640 with no audio stream.
 
 ### Removed
 
