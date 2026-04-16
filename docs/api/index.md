@@ -1,54 +1,48 @@
-# API Reference
+# API reference
 
-This section contains auto-generated API documentation from docstrings.
+All public modules in the `baby_game` package, auto-generated from
+Google-style docstrings by [mkdocstrings](https://mkdocstrings.github.io/).
 
-## Modules
+## Data layer
 
-<!-- Add your module documentation here using mkdocstrings -->
+::: baby_game.config
+::: baby_game.i18n
+::: baby_game.data.loader
+::: baby_game.data.schedule
+::: baby_game.data.totals
 
-<!-- Example:
-::: src.your_module
-    options:
-      show_root_heading: true
-      heading_level: 2
--->
+## Sprites
 
-!!! note "Getting Started"
-    After initializing your project and adding code, update this file to document your modules:
+::: baby_game.sprites.base
+::: baby_game.sprites.baby
+::: baby_game.sprites.monsters
+::: baby_game.sprites.props
 
-    ```markdown
-    ::: your_package.module_name
-        options:
-          show_root_heading: true
-          heading_level: 2
-    ```
+## Scene
 
-## Docstring Style
+::: baby_game.scene.background
+::: baby_game.scene.sky
+::: baby_game.scene.lighting
+::: baby_game.scene.hud
+::: baby_game.scene.card
+::: baby_game.scene.scene
 
-This project uses **Google-style docstrings**:
+## Game loop and controllers
 
-```python
-def example_function(param1: str, param2: int = 10) -> bool:
-    """Short description of the function.
+::: baby_game.game
+::: baby_game.controllers.base
+::: baby_game.controllers.scripted
+::: baby_game.controllers.keyboard
 
-    Longer description if needed. Can span multiple lines
-    and include examples.
+## Audio
 
-    Args:
-        param1: Description of param1.
-        param2: Description of param2. Defaults to 10.
+::: baby_game.audio.chiptune
+::: baby_game.audio.sfx
+::: baby_game.audio.plan
 
-    Returns:
-        Description of return value.
+## Top-level drivers
 
-    Raises:
-        ValueError: If param1 is empty.
-
-    Example:
-        >>> example_function("hello", 20)
-        True
-    """
-    if not param1:
-        raise ValueError("param1 cannot be empty")
-    return len(param1) > param2
-```
+::: baby_game.cli
+::: baby_game.record
+::: baby_game.live
+::: baby_game.preview

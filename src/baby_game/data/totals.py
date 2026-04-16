@@ -22,15 +22,13 @@ def compute_totals_upto(
             If ``None``, the returned ``gain_g`` is ``None``.
 
     Returns:
-        Tuple of ``(total_ml, sleep_min, diapers, feeds, weight, gain_g)`` where:
-
-        - ``total_ml``: sum of feed milliliters.
-        - ``sleep_min``: cumulative minutes slept (sleep ends clamped to cutoff).
-        - ``diapers``: count of Diaper events.
-        - ``feeds``: count of Feed events.
-        - ``weight``: most recent Growth weight in kg, or ``None``.
-        - ``gain_g``: grams gained since birth, or ``None`` if either weight
-          is unknown.
+        Tuple of ``(total_ml, sleep_min, diapers, feeds, weight, gain_g)``
+        where ``total_ml`` is the sum of feed milliliters; ``sleep_min``
+        is cumulative minutes slept (sleep ends clamped to cutoff);
+        ``diapers`` is the count of Diaper events; ``feeds`` is the
+        count of Feed events; ``weight`` is the most recent Growth
+        weight in kg, or ``None``; and ``gain_g`` is grams gained since
+        birth, or ``None`` if either weight is unknown.
     """
     total_ml = 0
     sleep_min = 0

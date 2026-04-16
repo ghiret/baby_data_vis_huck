@@ -36,6 +36,22 @@
 - `src/baby_game/record.py`: wrap the audio-mux ffmpeg invocation in `try/finally` so `.wav` and `_video.mp4` intermediates are always cleaned up (even on failure).
 - `tests/test_cli.py`, `tests/test_keyboard_controller.py`, `tests/test_live.py`: CLI smoke tests, keyboard-controller queue/protocol tests, and live-mode import sanity.
 
+### Documentation
+
+- Rewrote `README.md` to cover all three CLI subcommands (`render`, `play`, `preview`),
+  the output-path suffix convention (`_anonymous` / `_es`), the keyboard map for
+  `play` mode, the CSV schema, and the tuning knobs in `config.py`. Removed all
+  references to the original `python-template` scaffolding.
+- Replaced template placeholder docs under `docs/` with a baby-game landing page,
+  installation/quickstart walkthroughs, full API-reference index pulling every
+  Phase 1-5 module via mkdocstrings, and updated contributing guidelines.
+- Added a `docs/images/preview.png` sample generated via `baby-game preview`.
+- Updated `mkdocs.yml` — removed the stale `python-template` site_url / repo_url
+  placeholders.
+- Audited Google-style docstrings across every Phase 1-5 module; fixed a minor
+  indentation issue in `baby_game.data.totals.compute_totals_upto` that tripped
+  griffe during the docs build.
+
 ### Removed
 
 - Template placeholder tests.

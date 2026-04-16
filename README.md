@@ -1,183 +1,192 @@
-# Python Template
+# baby-game
 
-A Python project template optimized for development with Claude Code and uv.
+A pixel-art [pygame](https://www.pygame.org/) animation driven by a
+baby-tracker CSV export. Renders feeds, naps, diapers, and growth events
+as a tiny "Pokemon-style" scene — a baby sprite in a nursery, with a HUD
+showing running totals and a battle card narrating each action.
+
+The deliverable is a shareable MP4. A live windowed play mode and a
+quick-iteration preview grid are available too.
+
+![preview](docs/images/preview.png)
 
 ## Features
 
-- **uv** for fast Python dependency management
-- **Claude Code** as the primary coding agent
-- **DevContainer** for consistent development environment
-- **Ruff** for linting and formatting (auto-applied via hooks)
-- **pre-commit** hooks for code quality
-- **pytest** + **hypothesis** for testing
-- **Custom skills & agents** for structured workflows
-- **Plugin** for cross-repo reuse
+- Three output modes (`render`, `play`, `preview`) from a single `baby-game` CLI.
+- Deterministic headless MP4 render: fixed `dt = 1/FPS`, offline WAV mux.
+- Interactive play mode with a keyboard controller.
+- Chiptune audio synthesized from numpy primitives (no samples bundled).
+- English and Spanish HUD / battle-card text.
+- Anonymous mode (`DAY N` instead of real dates).
 
-## Quick Start
+## Prerequisites
 
-### Using DevContainer (Recommended)
+- Python 3.12+
+- [uv](https://github.com/astral-sh/uv) package manager
+- `ffmpeg` (for the render subcommand) — bundled in the devcontainer
+- `fonts-dejavu-core` (for the HUD monospace font) — bundled in the devcontainer
 
-1. Clone this repository
-2. Open in VS Code
-3. When prompted, click "Reopen in Container"
-4. Claude Code will be automatically installed on container start
+Non-devcontainer users need to install `ffmpeg` and `fonts-dejavu-core`
+manually (e.g., `apt install ffmpeg fonts-dejavu-core` on Debian/Ubuntu,
+or `brew install ffmpeg` on macOS — the HUD will fall back to the
+default pygame font if DejaVu is missing).
 
-### Local Development
+## Installation
 
 ```bash
-# Install uv if not already installed
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Create virtual environment and install dependencies
+# Clone and enter the repo, then:
 uv sync --all-extras
-
-# Install pre-commit hooks
-uv run pre-commit install
-
-# Install Claude Code
-curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-### Git Authentication in DevContainer
+This installs the package in editable mode along with the dev and docs
+extras. The `baby-game` console script becomes available inside the
+`uv` environment.
 
-The DevContainer doesn't have SSH keys by default. To push:
+## Usage
+
+The CLI exposes three subcommands:
+
+### `baby-game render` — produce an MP4
 
 ```bash
-# Option 1: Use GitHub CLI (recommended)
-gh auth login
-git push origin main
-
-# Option 2: Switch to HTTPS
-git remote set-url origin https://github.com/<user>/<repo>.git
-git push origin main
+baby-game render [--csv PATH] [--out PATH] [--lang en|es] \
+                 [--anonymous] [--no-sound] [--duration SEC]
 ```
 
-## Project Structure
+Defaults: `--csv data/data.csv`, output at `data/output/baby_game.mp4`,
+`--lang en`, duration 600 s.
 
+Examples:
+
+```bash
+# Default 10-minute render with audio.
+baby-game render
+
+# Silent 5-second smoke render.
+baby-game render --duration 5 --no-sound
+
+# Spanish, anonymous (produces data/output/baby_game_anonymous_es.mp4).
+baby-game render --lang es --anonymous
 ```
-.
-├── .claude/              # Claude Code configuration
-│   ├── skills/           # Workflow skills (/execute, /verify, etc.)
-│   ├── agents/           # Subagents (code-reviewer, test-writer, security-reviewer)
-│   ├── hooks/            # Auto-format, file protection, compaction context
-│   ├── rules/            # Path-specific coding rules
-│   ├── commands/         # Command wrappers
-│   └── settings.json     # Permissions and hook config
-├── python-factory-plugin/ # Installable plugin for other repos
-├── .devcontainer/        # DevContainer configuration
-├── src/                  # Source code
-├── tests/                # Test files
-├── plans/                # Implementation plans
-├── pyproject.toml        # Project configuration
-└── README.md
+
+### `baby-game play` — interactive window
+
+```bash
+baby-game play [--csv PATH] [--lang en|es] [--speed 1.0]
 ```
+
+Opens a pygame window sized `NATIVE_W * SCALE` x `NATIVE_H * SCALE`
+(960x640 by default). Actions are triggered by keypresses (the bot is
+replaced by a `KeyboardController`).
+
+Key map:
+
+| Key | Action |
+|---|---|
+| `Space` / `F` | Feed |
+| `S` | Sleep |
+| `D` | Diaper (pee) |
+| `P` | Diaper (poo) |
+| `G` | Growth |
+| `Esc` | Quit |
+
+The HUD still reads events from the CSV for totals and date labels;
+only the action playback is keyboard-driven.
+
+### `baby-game preview` — 2x3 PNG grid
+
+```bash
+baby-game preview [--csv PATH] [--out PATH] [--lang en|es] [--anonymous]
+```
+
+Renders one idle frame plus a representative mid-action frame for each
+action type in the schedule, lays them out in a 2x3 grid scaled 2x, and
+writes a PNG. Useful for quick visual iteration without waiting for a
+full MP4 encode. The preview image at the top of this README was
+generated with:
+
+```bash
+baby-game preview --csv tests/fixtures/mini_data.csv --out docs/images/preview.png
+```
+
+### Output-path suffix convention
+
+When `--out` is omitted, `baby-game` applies suffixes to the default
+output stem to keep multiple runs distinct:
+
+| Flags | Output filename |
+|---|---|
+| (default) | `baby_game.mp4` |
+| `--anonymous` | `baby_game_anonymous.mp4` |
+| `--lang es` | `baby_game_es.mp4` |
+| `--anonymous --lang es` | `baby_game_anonymous_es.mp4` |
+
+The same rule applies to `preview` (default stem `baby_game_preview.png`).
+This behavior lives in `baby_game.cli._apply_output_suffixes` and
+mirrors the naming convention of the original `make_animation.py`.
+
+## CSV format
+
+The CSV is a Baby Tracker app export. Columns used:
+
+| Column | Contents |
+|---|---|
+| `Type` | `Feed`, `Sleep`, `Diaper`, or `Growth` |
+| `Start` | Start datetime, `YYYY-MM-DD HH:MM` |
+| `End` | Optional end datetime (used for `Sleep` to compute minutes) |
+| `Duration` | Free-form; for diapers the Tracker app encodes the color here (rarely used) |
+| `Start Condition` | `Formula`/`Breast` for feeds; `<kg> kg` for growth |
+| `Start Location` | e.g. `Bottle` |
+| `End Condition` | `<n>ml` for feeds; `Pee:*` / `Poo:*` for diapers |
+| `Notes` | Free-form |
+
+The parser lives in `baby_game.data.loader`; see
+`tests/fixtures/mini_data.csv` for a tiny working example covering all
+event types.
+
+### Default paths
+
+- Input: `data/data.csv` (gitignored — put your export there).
+- Output: `data/output/` (gitignored — generated MP4s and PNGs land here).
+
+## Tuning
+
+Most visual / timing knobs live in `src/baby_game/config.py`:
+
+| Constant | Default | Meaning |
+|---|---|---|
+| `NATIVE_W` / `NATIVE_H` | 240 / 160 | Native render resolution |
+| `SCALE` | 4 | Nearest-neighbor upscale factor |
+| `FPS` | 30 | Frame rate |
+| `DURATION_SEC` | 600 | Default animation duration |
+| `REVEAL_FRACTION` | 0.95 | Fraction of duration used for event reveal |
+| `ACTION_DURATIONS` | dict | Seconds each action takes on screen |
+| `PAL` | dict | Named RGB palette shared across sprites + HUD |
+
+Edit the file to rescale, re-palette, or change per-action pacing.
 
 ## Development
 
-### Running Tests
-
 ```bash
+# Run the test suite
 uv run pytest
-uv run pytest --cov --cov-report=html  # With coverage
-uv run pytest -m "not slow"            # Skip slow tests
+
+# Lint + format
+uv run ruff check
+uv run ruff format
+
+# Serve docs locally (hot reload)
+uv run mkdocs serve
+
+# Build docs statically
+uv run mkdocs build
 ```
 
-### Linting & Formatting
-
-Ruff auto-formats Python files after every edit via a PostToolUse hook. To run manually:
-
-```bash
-uv run ruff check .
-uv run ruff check --fix .
-uv run ruff format .
-```
-
-### Using Claude Code
-
-```bash
-# Start Claude Code
-claude
-```
-
-### Skill Workflow (The "Software Factory")
-
-Every feature follows this lifecycle:
-
-1. **Plan** — Write a plan in `plans/`, run `/review-plan plans/my-feature.md`
-2. **Execute** — Implement in batches with `/execute plans/my-feature.md`
-3. **Verify** — QA check with `/verify`
-4. **Document** — Sync docs with `/verify-docs`
-
-### Autonomous Workflow (Ralph)
-
-For fully autonomous development with built-in review loops and per-phase commits:
-
-```bash
-# Auto-review until approved (up to 5 iterations)
-/ralph-review plans/my-feature.md
-
-# Auto-execute with verification and commits per phase
-/ralph-execute plans/my-feature.md
-
-# Custom iteration counts
-/ralph-review 3 plans/my-feature.md
-/ralph-execute 10 plans/my-feature.md
-```
-
-### Available Subagents
-
-| Agent | Model | Purpose |
-|-------|-------|---------|
-| code-reviewer | Sonnet | Code quality, security, ruff compliance |
-| test-writer | Inherit | Generate pytest + hypothesis tests |
-| security-reviewer | Opus | Focused security vulnerability audit |
-
-## Installing in Other Projects
-
-### One-liner install (copies into .claude/)
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ghiret/python-template/main/install.sh | bash
-```
-
-This installs 9 skills, 3 agents, 3 hooks, 3 rules, and 8 commands into your project's `.claude/` directory.
-
-**What it does:**
-- Detects and removes old-named skills (`executing-plans`, `verifying-implementation`, etc.)
-- Copies new skills by name — your custom skills are untouched
-- Preserves `settings.local.json` and any personal files in `.claude/`
-- If `settings.json` already exists, saves the new one as `settings.json.new` for manual merge
-- Warns if `jq` is missing (required for hooks)
-
-**What it does NOT do:**
-- Delete your custom skills, commands, or agents
-- Overwrite `settings.local.json`
-- Touch files outside `.claude/`
-
-### Install as a plugin (no changes to your repo)
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/ghiret/python-template/main/install.sh | bash -s -- --plugin
-```
-
-This copies `python-factory-plugin/` into your project. Use with:
-
-```bash
-claude --plugin-dir ./python-factory-plugin
-```
-
-Skills are namespaced: `/python-factory:execute`, `/python-factory:ralph-review`, etc.
-
-### Options
-
-```bash
-# Use a specific branch
-curl -fsSL https://raw.githubusercontent.com/ghiret/python-template/main/install.sh | bash -s -- --branch feature/my-branch
-
-# Show help
-curl -fsSL https://raw.githubusercontent.com/ghiret/python-template/main/install.sh | bash -s -- --help
-```
+CI tests use `SDL_VIDEODRIVER=dummy` / `SDL_AUDIODRIVER=dummy` so pygame
+runs without a display or audio device. The fixture at
+`tests/fixtures/mini_data.csv` is a hand-crafted ~15-row CSV covering
+every event type.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

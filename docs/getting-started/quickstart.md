@@ -1,104 +1,72 @@
-# Quick Start
+# Quickstart
 
-## Initialize Your Project
+## 1. Put your CSV in `data/`
 
-After cloning the template, run the `initialize-project` command in Claude Code:
+The default input path is `data/data.csv`. Drop your baby-tracker export
+there (the directory is gitignored). See the [README](../index.md)
+for the column layout.
 
-```
-/project:initialize-project
-```
-
-This will prompt you to configure:
-
-- Project name
-- Description
-- Author information
-- License
-- GitHub repository
-
-## Project Structure
-
-```
-.
-├── .claude/           # Claude Code commands and skills
-├── .devcontainer/     # DevContainer configuration
-├── docs/              # Documentation (MkDocs)
-├── plans/             # Implementation plans
-├── src/               # Source code
-├── tests/             # Test files
-├── pyproject.toml     # Project configuration
-└── mkdocs.yml         # Documentation configuration
-```
-
-## Development Workflow
-
-### 1. Create a Plan
-
-Before implementing a feature, create a plan in `plans/`:
-
-```markdown
-# Feature: My New Feature
-
-## Overview
-Brief description of the feature.
-
-## Implementation Steps
-1. Step one
-2. Step two
-3. Step three
-
-## Testing
-- Test case 1
-- Test case 2
-```
-
-### 2. Review the Plan
-
-```
-/project:review-plan plans/my-feature.md
-```
-
-### 3. Execute the Plan
-
-```
-/project:execute-plan plans/my-feature.md
-```
-
-### 4. Verify Implementation
-
-```
-/project:verify-implementation plans/my-feature.md
-```
-
-## Adding Dependencies
+If you don't have an export handy, use the bundled fixture:
 
 ```bash
-# Add a runtime dependency
-uv add requests
-
-# Add a dev dependency
-uv add --dev httpx
+uv run baby-game render --csv tests/fixtures/mini_data.csv --duration 5 --no-sound
 ```
 
-## Running Tests
+## 2. Iterate with `preview`
+
+The preview subcommand renders a 2x3 PNG grid (idle + one mid-action
+frame per action type) in about a second — much faster than a full
+render when you're tweaking palette or layout:
 
 ```bash
-# Run all tests
-uv run pytest
-
-# Run with coverage
-uv run pytest --cov
-
-# Run specific test file
-uv run pytest tests/test_example.py
+uv run baby-game preview
+# wrote preview grid: data/output/baby_game_preview.png
 ```
 
-## Building Documentation
+## 3. Full render
+
+Once you're happy with the preview, produce the MP4:
 
 ```bash
-# Serve docs locally (with hot reload)
-uv run mkdocs serve
-
-# Build static docs
-uv run mkdocs build
+uv run baby-game render
+# wrote mp4 with audio: data/output/baby_game.mp4
 ```
+
+The default render is 10 minutes at 30 fps; pass `--duration` to shorten
+it. Use `--no-sound` to skip the WAV synthesis and audio-mux step
+entirely (video-only MP4, ~5x faster).
+
+## Flag combinations
+
+### Language
+
+All three subcommands accept `--lang en|es`. This changes the HUD
+labels, battle-card text, and (for `render` / `preview` when `--out` is
+omitted) appends `_es` to the default output stem.
+
+```bash
+uv run baby-game render --lang es
+# wrote mp4 with audio: data/output/baby_game_es.mp4
+```
+
+### Anonymous mode
+
+`--anonymous` replaces real dates in the HUD with `DAY N` counters (day
+1 = first event's date). The flag also appends `_anonymous` to the
+default output stem:
+
+```bash
+uv run baby-game render --anonymous --lang es
+# wrote mp4 with audio: data/output/baby_game_anonymous_es.mp4
+```
+
+## 4. Interactive play
+
+For hands-on tinkering with the scene, drive it manually:
+
+```bash
+uv run baby-game play
+```
+
+Keys: `Space` / `F` feed, `S` sleep, `D` diaper (pee), `P` diaper (poo),
+`G` growth, `Esc` quit.
