@@ -1,5 +1,23 @@
 # Changelog
 
+## [Unreleased]
+
+### BREAKING CHANGES
+
+- Renamed project from `python-template` to `baby-game`.
+
+### Added
+
+- `src/baby_game/` package skeleton with a data layer (`data.loader`, `data.schedule`, `data.totals`), `config` module, and `i18n` with English and Spanish translations.
+- `pygame>=2.5.0` and `numpy>=1.26.0` as core runtime dependencies.
+- `ffmpeg` and `fonts-dejavu-core` system packages in the devcontainer.
+- Console script entry point `baby-game` (implementation lands in later phases).
+- Tests for the new data layer.
+
+### Removed
+
+- Template placeholder tests.
+
 ## [0.2.0](https://github.com/ghiret/python-template/compare/v0.1.0...v0.2.0) (2026-03-18)
 
 

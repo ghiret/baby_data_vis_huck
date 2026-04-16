@@ -70,3 +70,8 @@ site/
 # Agent docs (untracked workspace for AI agents)
 agent_docs/
 external_docs/
+external_code/
+
+# User data and generated output (repo-root only, not src/baby_game/data/)
+/data/
+/data/output/

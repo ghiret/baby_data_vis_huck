@@ -1,7 +1,9 @@
-site_name: Python Template
-site_description: Python project template with uv and Claude Code
+site_name: Baby Game
+site_description: Pixel-art pygame animation driven by a baby-tracker CSV.
+# TODO: site_url still points at the python-template GitHub Pages URL; update when the baby-game repo URL is known.
 site_url: https://ghiret.github.io/python-template
 
+# TODO: repo_name/repo_url still reference the python-template repo; update when the baby-game repo URL is known.
 repo_name: ghiret/python-template
 repo_url: https://github.com/ghiret/python-template
 
