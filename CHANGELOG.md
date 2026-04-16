@@ -13,6 +13,10 @@
 - `ffmpeg` and `fonts-dejavu-core` system packages in the devcontainer.
 - Console script entry point `baby-game` (implementation lands in later phases).
 - Tests for the new data layer.
+- `src/baby_game/sprites/` package: `PixelSprite` (text-grid → `pygame.Surface`), baby/monsters/props sprite grids, and scene furniture (`Bassinet`, `ChangingTable`, `NappyBin`).
+- `src/baby_game/scene/` package: wall/floor background, sky + window with day/night cycle, ambient-lighting post-process via `pygame.surfarray.pixels3d`, HUD renderer with DejaVu TTF fallback, and Pokémon-style battle card.
+- `tests/conftest.py` configures headless SDL drivers pre-import so pygame tests run without a display/audio device.
+- `tests/test_sprites.py` (33 tests) asserting surface dimensions, known-pixel colors, and transparent-cell handling.
 
 ### Removed
 
