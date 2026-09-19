@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0 (2026-09-19)
+
+
+### Features
+
+* add baby-game CLI and pygame live-play mode ([497ec92](https://github.com/ghiret/baby_data_vis_huck/commit/497ec925ee6d35c7b8642c76e6949f147a6067b8))
+* add chiptune audio synthesis and MP4 muxing ([1efff5d](https://github.com/ghiret/baby_data_vis_huck/commit/1efff5dda5e5123829a45f43a5144eeec34ab59f))
+* bootstrap baby-game package skeleton and data layer ([3ec43ba](https://github.com/ghiret/baby_data_vis_huck/commit/3ec43ba967e7fb598949e96ff748bbba2afa4581))
+* port sprites and scene to pygame Surfaces ([d865416](https://github.com/ghiret/baby_data_vis_huck/commit/d865416ef43529c72abdcf5a0203502daca334a4))
+* wire up game loop, scripted controller, and MP4 recording ([c98a33d](https://github.com/ghiret/baby_data_vis_huck/commit/c98a33d2a41ec06872512818c27c77d9ff459692))
+
+
+### Documentation
+
+* rewrite README and populate MkDocs site for baby-game ([a3e720d](https://github.com/ghiret/baby_data_vis_huck/commit/a3e720d7862c526fe75ed24648e6a0081d4f141c))
+
 ## [Unreleased]
 
 ### BREAKING CHANGES
